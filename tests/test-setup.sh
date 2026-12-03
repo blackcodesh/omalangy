@@ -197,6 +197,25 @@ if [[ -e $XDG_STATE_HOME/omalangy/setup-done && -f $HOME/.config/hypr/keyboard-l
 eq "uninstall succeeds once writable" "$(ids center | jq -c 'index("omarchy.keyboard-layout") != null')" "true"
 fresh
 
+echo "Keyboard widget backup failure"
+fresh
+record="$XDG_STATE_HOME/omalangy/replaced-keyboard-layout.json"
+mkdir -p "$record"
+cp "$SJ" "$T/original-shell.json"
+out=$("$CTL" setup 2>&1); rc=$?
+if ((rc != 0)); then ok "backup failure: setup fails"; else bad "backup failure: setup fails"; fi
+if cmp -s "$SJ" "$T/original-shell.json"; then ok "backup failure: bar unchanged"; else bad "backup failure: bar unchanged"; fi
+if [[ ! -e $XDG_STATE_HOME/omalangy/setup-done ]]; then ok "backup failure: no setup marker"; else bad "backup failure: no setup marker"; fi
+if [[ -d $record ]]; then ok "backup failure: obstruction preserved"; else bad "backup failure: obstruction preserved"; fi
+rmdir "$record"
+"$CTL" setup >/dev/null 2>&1
+eq "retry marks setup done" "$("$CTL" setup)" "already set up"
+eq "retry saves the original widget and position" "$(jq -c . "$record")" '{"section":"center","index":1,"entry":{"id":"omarchy.keyboard-layout","x":1}}'
+eq "retry replaces the original widget" "$(ids center)" '["omarchy.clock","blackcode.omalangy","omarchy.weather"]'
+"$CTL" uninstall >/dev/null 2>&1
+eq "uninstall restores the saved widget" "$(jq -c '.bar.layout.center[1]' "$SJ")" '{"id":"omarchy.keyboard-layout","x":1}'
+fresh
+
 echo "Search field (Panel.qml)"
 qml=$(cat "$here/Panel.qml")
 has "search field is disabled while closed" "$qml" "enabled: root.opened"
