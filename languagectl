@@ -348,14 +348,28 @@ def find(id): first(((["left", "centerBegin", "center", "centerEnd", "right", "t
 # OmaLangy takes the built-in label's place: the same section and position. The built-in
 # entry (with any settings it had) is saved so uninstall can put it back.
 setup_bar_edit() {
-  local where
+  local where saved tmp
   where=$(jq -c "$JQ_FIND"' {kb: find("omarchy.keyboard-layout"), me: find("blackcode.omalangy")}' <<<"$1") ||
     { echo "$SHELL_JSON is not valid JSON: bar left as it is"; return 2; }
   if [[ $(jq -r '.kb == null' <<<"$where") == true ]]; then echo "the built-in keyboard label is not on the bar: nothing to replace"; return 2; fi
   if [[ $(jq -r '.me == null' <<<"$where") == true ]]; then echo "OmaLangy is not on the bar yet: built-in label left in place"; return 2; fi
-  mkdir -p "$STATE_DIR"
-  jq -c "$JQ_FIND"' find("omarchy.keyboard-layout") as $kb | {section: $kb.s, index: $kb.i, entry: .bar.layout[$kb.s][$kb.i]}' \
-    <<<"$1" >"$REPLACED_FILE"
+  # A restoration record must be safely committed before replacing the widget.
+  # Explicitly check each write: this function is called in a conditional.
+  if ! mkdir -p "$STATE_DIR" ||
+    ! saved=$(jq -ce "$JQ_FIND"' find("omarchy.keyboard-layout") as $kb | {section: $kb.s, index: $kb.i, entry: .bar.layout[$kb.s][$kb.i]}' <<<"$1") ||
+    ! tmp=$(mktemp "$STATE_DIR/.replaced-keyboard-layout.XXXXXX"); then
+    echo "could not prepare the keyboard widget backup; bar left unchanged" >&2
+    return 1
+  fi
+  if ! { printf '%s\n' "$saved" >"$tmp" && mv -T "$tmp" "$REPLACED_FILE"; }; then
+    rm -f "$tmp"
+    echo "could not save the keyboard widget backup; bar left unchanged" >&2
+    return 1
+  fi
+  if [[ $(cat "$REPLACED_FILE") != "$saved" ]]; then
+    echo "could not verify the keyboard widget backup; bar left unchanged" >&2
+    return 1
+  fi
   NEW_JSON=$(jq "$JQ_FIND"'
     find("blackcode.omalangy") as $me | .bar.layout[$me.s][$me.i] as $entry
     | .bar.layout[$me.s] |= del(.[$me.i])
@@ -375,7 +389,7 @@ setup_bar() {
     # 2 = nothing to do (label absent, invalid JSON, ...): fine, but any other code means the
     # bar update was attempted and failed: report it so setup is not marked complete.
     ((rc == 2)) && return 0
-    rm -f "$REPLACED_FILE"
+    # Keep any saved restoration record: the bar write may already have landed.
     return 1
   fi
 }
