@@ -20,6 +20,13 @@ next (scroll down) or previous (scroll up) language.
 
 **Compatibility:** works with Omarchy 4.5 (checked on 4.5.0-3: manifest validation, the plugin's own tests, and every Omarchy component, command and bar interface it uses).
 
+## What's new in 1.4.3
+
+- Ready for Qt 6.12 (Omarchy 4.5 / 4.6+): the panel uses `Commons.Color` so Qt's new `Color`
+  type cannot shadow the shell's theme colors.
+- Setup saves and verifies the built-in keyboard label's backup before replacing it, and leaves
+  the bar unchanged if the backup cannot be written.
+
 ## What's new in 1.4.2
 
 - The keyboard search field is disabled, cleared and unfocused while the panel is closed, so it can
