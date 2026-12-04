@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "LanguageModel.js" as LanguageModel
 
 Panel {
@@ -41,7 +42,7 @@ Panel {
   }
 
   readonly property string ctl: decodeURIComponent(String(Qt.resolvedUrl("languagectl")).replace(/^file:\/\//, ""))
-  readonly property color fg: root.bar ? root.bar.foreground : Color.foreground
+  readonly property color fg: root.bar ? root.bar.foreground : Commons.Color.foreground
   readonly property string fontFamily: root.bar ? root.bar.fontFamily : ""
 
   // ---- Live state, read from Hyprland ----
@@ -374,14 +375,14 @@ Panel {
     outline: !selected
     hasCursor: chipMouse.containsMouse
     foreground: root.fg
-    accent: Color.accent
+    accent: Commons.Color.accent
 
     Text {
       id: chipText
       anchors.centerIn: parent
       textFormat: Text.PlainText
       text: chip.label
-      color: chip.selected ? Color.accent : root.fg
+      color: chip.selected ? Commons.Color.accent : root.fg
       font.family: root.fontFamily
       font.pixelSize: Style.font.caption
       font.bold: chip.selected
@@ -535,7 +536,7 @@ Panel {
             current: isCurrent
             hasCursor: rowMouse.containsMouse
             foreground: root.fg
-            accent: Color.accent
+            accent: Commons.Color.accent
 
             MouseArea {
               id: rowMouse
@@ -553,7 +554,7 @@ Panel {
               anchors.verticalCenter: parent.verticalCenter
               width: Style.space(34)
               text: row.modelData.code
-              color: row.isCurrent ? Color.accent : root.fg
+              color: row.isCurrent ? Commons.Color.accent : root.fg
               font.family: root.fontFamily
               font.pixelSize: Style.font.body
               font.bold: true
@@ -586,7 +587,7 @@ Panel {
                 // keybindings from the first layout.
                 visible: row.index > 1 || (row.index === 1 && LanguageModel.isLatin(row.modelData.layout))
                 text: "󰁝"
-                color: upMouse.containsMouse ? Color.accent : Qt.darker(root.fg, 1.5)
+                color: upMouse.containsMouse ? Commons.Color.accent : Qt.darker(root.fg, 1.5)
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.icon
                 MouseArea {
@@ -603,7 +604,7 @@ Panel {
                 textFormat: Text.PlainText
                 visible: root.active.length > 1
                 text: "󰅖"
-                color: delMouse.containsMouse ? Color.urgent : Qt.darker(root.fg, 1.5)
+                color: delMouse.containsMouse ? Commons.Color.urgent : Qt.darker(root.fg, 1.5)
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.icon
                 MouseArea {
@@ -733,7 +734,7 @@ Panel {
               width: parent.width
               wrapMode: Text.Wrap
               text: keyRow.modelData.title
-              color: keyRow.conflict ? Color.urgent : root.fg
+              color: keyRow.conflict ? Commons.Color.urgent : root.fg
               font.family: root.fontFamily
               font.pixelSize: Style.font.body
             }
@@ -743,7 +744,7 @@ Panel {
               width: parent.width
               wrapMode: Text.Wrap
               text: keyRow.enabledKey ? keyRow.modelData.value.toUpperCase() : "Off"
-              color: keyRow.conflict ? Color.urgent : Qt.darker(root.fg, 1.3)
+              color: keyRow.conflict ? Commons.Color.urgent : Qt.darker(root.fg, 1.3)
               font.family: root.fontFamily
               font.pixelSize: Style.font.caption
               font.bold: true
@@ -755,7 +756,7 @@ Panel {
               visible: keyRow.conflict
               wrapMode: Text.Wrap
               text: "Used by Omarchy: \"" + (keyRow.modelData.status ? keyRow.modelData.status.conflict : "") + "\" · left off"
-              color: Color.urgent
+              color: Commons.Color.urgent
               font.family: root.fontFamily
               font.pixelSize: Style.font.caption
             }
@@ -850,7 +851,7 @@ Panel {
           height: resultLabel.implicitHeight + Style.space(12)
           hasCursor: resultMouse.containsMouse || (root.query !== "" && root.resultIndex === index)
           foreground: root.fg
-          accent: Color.accent
+          accent: Commons.Color.accent
 
           Text {
             id: resultCode
@@ -887,7 +888,7 @@ Panel {
             anchors.rightMargin: Style.space(10)
             anchors.verticalCenter: parent.verticalCenter
             text: "󰐕"
-            color: result.hasCursor ? Color.accent : Qt.darker(root.fg, 1.6)
+            color: result.hasCursor ? Commons.Color.accent : Qt.darker(root.fg, 1.6)
             font.family: root.fontFamily
             font.pixelSize: Style.font.icon
           }
@@ -907,7 +908,7 @@ Panel {
         visible: root.errorText !== ""
         textFormat: Text.PlainText
         text: root.errorText
-        color: Color.urgent
+        color: Commons.Color.urgent
         wrapMode: Text.Wrap
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
